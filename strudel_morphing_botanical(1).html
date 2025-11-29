@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Orbitron:wght@400;700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: #000; }
+body {
+  font-family: 'Space Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+#mainWrapper {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  width: 100%;
+  max-width: 1800px;
+  height: 95vh;
+  max-height: 700px;
+}
+
+/* Strudel Container */
+#glassContainer {
+  background: rgba(128, 128, 128, 0.2);
+  backdrop-filter: blur(24px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: 650px;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+#codeContainer {
+  height: calc(100% - 90px);
+  overflow: hidden;
+  padding: 60px 10px 10px 10px;
+}
+#codeInner { font-size: 11px; line-height: 1.3; color: #7dd3fc; }
+.line { padding: 1px 8px; white-space: pre; }
+.cmt { color: #586e75; }
+
+#bigPC {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 80px;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 4px;
+  gap: 1px;
+  border-radius: 0 0 20px 20px;
+  overflow: hidden;
+}
+#bigPC .bar { background: #7dd3fc; width: 4px; flex-shrink: 0; transition: height 0.05s; }
+
+/* Botanical AI System */
+#botanicalAI {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border: 1px solid rgba(60, 180, 180, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Top Analysis Bar */
+#analysisBar {
+  height: 80px;
+  background: linear-gradient(180deg, rgba(10, 25, 30, 0.95) 0%, rgba(5, 15, 20, 0.9) 100%);
+  border-bottom: 1px solid rgba(60, 180, 180, 0.2);
+  padding: 8px 15px;
+  display: flex;
+  gap: 15px;
+  align-items: stretch;
+}
+
+.analysis-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.analysis-label {
+  font-size: 8px;
+  color: rgba(100, 200, 200, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.analysis-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  color: rgba(120, 220, 220, 0.95);
+  font-weight: 700;
+}
+
+.analysis-bar {
+  flex: 1;
+  background: rgba(30, 60, 70, 0.4);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.analysis-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #206060, #40b0b0);
+  transition: width 0.1s;
+}
+
+#genomeDisplay {
+  min-width: 180px;
+  border-left: 1px solid rgba(60, 180, 180, 0.2);
+  padding-left: 15px;
+}
+
+#genomeHash {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  color: rgba(180, 140, 220, 0.9);
+  letter-spacing: 1px;
+  word-break: break-all;
+}
+
+#morphState {
+  font-size: 10px;
+  color: rgba(100, 220, 180, 0.8);
+  margin-top: 6px;
+}
+
+/* Main Canvas */
+#flowerCanvas {
+  flex: 1;
+  background: #000;
+}
+
+/* Bottom Status */
+#statusBar {
+  height: 35px;
+  background: rgba(10, 20, 25, 0.9);
+  border-top: 1px solid rgba(60, 180, 180, 0.2);
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  gap: 20px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #40b0a0;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.status-label {
+  font-size: 9px;
+  color: rgba(100, 180, 180, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-value {
+  font-size: 10px;
+  color: rgba(150, 220, 200, 0.9);
+}
+
+#realtimeWave {
+  flex: 1;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.wave-bar {
+  width: 2px;
+  background: rgba(80, 180, 180, 0.6);
+  transition: height 0.05s;
+}
+</style>
+</head>
+<body>
+
+<div id="mainWrapper">
+  <div id="glassContainer">
+    <div id="codeContainer"><div id="codeInner"></div></div>
+    <div id="bigPC"></div>
+  </div>
+  
+  <div id="botanicalAI">
+    <div id="analysisBar">
+      <div class="analysis-section">
+        <div class="analysis-label">Velocity</div>
+        <div class="analysis-value" id="valVelocity">0.00</div>
+        <div class="analysis-bar"><div class="analysis-fill" id="fillVelocity"></div></div>
+      </div>
+      <div class="analysis-section">
+        <div class="analysis-label">Entropy</div>
+        <div class="analysis-value" id="valEntropy">0.00</div>
+        <div class="analysis-bar"><div class="analysis-fill" id="fillEntropy"></div></div>
+      </div>
+      <div class="analysis-section">
+        <div class="analysis-label">Complexity</div>
+        <div class="analysis-value" id="valComplexity">0.00</div>
+        <div class="analysis-bar"><div class="analysis-fill" id="fillComplexity"></div></div>
+      </div>
+      <div class="analysis-section">
+        <div class="analysis-label">Resonance</div>
+        <div class="analysis-value" id="valResonance">0.00</div>
+        <div class="analysis-bar"><div class="analysis-fill" id="fillResonance"></div></div>
+      </div>
+      <div id="genomeDisplay" class="analysis-section">
+        <div class="analysis-label">Genome Signature</div>
+        <div id="genomeHash">0x0000000000000000</div>
+        <div id="morphState">ORCHID → LILY</div>
+      </div>
+    </div>
+    
+    <canvas id="flowerCanvas"></canvas>
+    
+    <div id="statusBar">
+      <div class="status-item">
+        <div class="status-dot"></div>
+        <span class="status-label">Neural</span>
+        <span class="status-value" id="statusNeural">ACTIVE</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Particles</span>
+        <span class="status-value" id="statusParticles">0</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Lines</span>
+        <span class="status-value" id="statusLines">0</span>
+      </div>
+      <div id="realtimeWave"></div>
+    </div>
+  </div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+// ============================================
+// STRUDEL DISPLAY (Simplified)
+// ============================================
+const codeLines = [
+  '// strudel live session',
+  'samples({ kick: "808/kick.wav" })',
+  '',
+  'setcps(140/60/4)',
+  '',
+  '// -- patterns',
+  'stack([',
+  '  s("kick").struct("x...x..."),',
+  '  s("hh*8").gain(0.4),',
+  '  note("c3 e3 g3").sound("sine")',
+  '    .lpf(slider(800,200,4000))',
+  '    .room(0.3)',
+  '])',
+  '',
+  '.striate(4)',
+  '.hush()'
+];
+
+const codeInner = document.getElementById('codeInner');
+codeInner.innerHTML = codeLines.map((line, i) => 
+  `<div class="line${line.startsWith('//') ? ' cmt' : ''}">${line || ' '}</div>`
+).join('');
+
+const bigPC = document.getElementById('bigPC');
+const bars = [];
+for (let i = 0; i < 120; i++) {
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  bar.style.height = '10px';
+  bigPC.appendChild(bar);
+  bars.push(bar);
+}
+
+// Wave display
+const waveContainer = document.getElementById('realtimeWave');
+const waveBars = [];
+for (let i = 0; i < 80; i++) {
+  const bar = document.createElement('div');
+  bar.className = 'wave-bar';
+  bar.style.height = '4px';
+  waveContainer.appendChild(bar);
+  waveBars.push(bar);
+}
+
+// ============================================
+// ADVANCED BOTANICAL GENESIS SYSTEM
+// ============================================
+
+const canvas = document.getElementById('flowerCanvas');
+const ctx = canvas.getContext('2d');
+
+function setupCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+}
+setupCanvas();
+window.addEventListener('resize', setupCanvas);
+
+// ========== STATE ==========
+const state = {
+  // Current slider value and derivatives
+  value: 0.5,
+  targetValue: 0.5,
+  velocity: 0,
+  acceleration: 0,
+  jerk: 0,
+  
+  // History for analysis
+  history: [],
+  velocityHistory: [],
+  maxHistory: 300,
+  
+  // Computed metrics
+  entropy: 0,
+  complexity: 0,
+  resonance: 0,
+  
+  // Morphology (0 = orchid, 0.33 = lily, 0.66 = burst, 1 = abstract)
+  morphology: 0,
+  targetMorphology: 0,
+  
+  // Genome
+  genome: new Float32Array(64),
+  genomeHash: '0x0000000000000000',
+  
+  // Animation
+  time: 0,
+  deltaTime: 0,
+  lastTime: 0,
+  
+  // Particle systems
+  particles: [],
+  streamLines: [],
+  neuralNodes: [],
+  
+  // Rendering stats
+  lineCount: 0,
+  particleCount: 0
+};
+
+// ========== PARTICLE SYSTEM ==========
+class Particle {
+  constructor(x, y, vx, vy, life, size, hue) {
+    this.x = x;
+    this.y = y;
+    this.vx = vx;
+    this.vy = vy;
+    this.life = life;
+    this.maxLife = life;
+    this.size = size;
+    this.hue = hue;
+  }
+  
+  update(dt) {
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.life -= dt;
+    
+    // Add some turbulence based on state
+    this.vx += (Math.random() - 0.5) * state.entropy * 50 * dt;
+    this.vy += (Math.random() - 0.5) * state.entropy * 50 * dt;
+    
+    // Gravity toward center based on resonance
+    const cx = canvas.getBoundingClientRect().width / 2;
+    const cy = canvas.getBoundingClientRect().height / 2;
+    const dx = cx - this.x;
+    const dy = cy - this.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > 10) {
+      this.vx += (dx / dist) * state.resonance * 30 * dt;
+      this.vy += (dy / dist) * state.resonance * 30 * dt;
+    }
+  }
+  
+  draw(ctx) {
+    const alpha = (this.life / this.maxLife) * 0.8;
+    const sat = 50 + state.complexity * 30;
+    const light = 50 + state.value * 20;
+    ctx.fillStyle = `hsla(${this.hue}, ${sat}%, ${light}%, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * (this.life / this.maxLife), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// ========== STREAM LINE ==========
+class StreamLine {
+  constructor(startX, startY, angle, length, segments) {
+    this.points = [{x: startX, y: startY}];
+    this.angle = angle;
+    this.length = length;
+    this.segments = segments;
+    this.life = 1;
+    this.hue = 170 + state.value * 60;
+    this.generatePath();
+  }
+  
+  generatePath() {
+    let x = this.points[0].x;
+    let y = this.points[0].y;
+    let angle = this.angle;
+    const segLen = this.length / this.segments;
+    
+    for (let i = 0; i < this.segments; i++) {
+      // Curvature influenced by genome
+      const genomeIdx = i % state.genome.length;
+      const curve = (state.genome[genomeIdx] - 0.5) * 0.3;
+      angle += curve + Math.sin(state.time * 0.01 + i * 0.2) * 0.1 * state.velocity;
+      
+      x += Math.cos(angle) * segLen;
+      y += Math.sin(angle) * segLen;
+      this.points.push({x, y});
+    }
+  }
+  
+  update(dt) {
+    this.life -= dt * 0.3;
+    // Animate points
+    for (let i = 1; i < this.points.length; i++) {
+      const wobble = Math.sin(state.time * 0.02 + i * 0.3) * state.velocity * 2;
+      this.points[i].x += wobble * dt * 10;
+      this.points[i].y += Math.cos(state.time * 0.02 + i * 0.3) * state.velocity * dt * 10;
+    }
+  }
+  
+  draw(ctx) {
+    if (this.points.length < 2) return;
+    
+    ctx.beginPath();
+    ctx.moveTo(this.points[0].x, this.points[0].y);
+    
+    for (let i = 1; i < this.points.length; i++) {
+      ctx.lineTo(this.points[i].x, this.points[i].y);
+    }
+    
+    const alpha = this.life * 0.5;
+    ctx.strokeStyle = `hsla(${this.hue}, 60%, 60%, ${alpha})`;
+    ctx.lineWidth = 0.5 + this.life;
+    ctx.stroke();
+  }
+}
+
+// ========== GENOME COMPUTATION ==========
+function updateGenome() {
+  const h = state.history;
+  if (h.length < 10) return;
+  
+  // Compute various statistics
+  let sum = 0, sqSum = 0, totalDist = 0, dirChanges = 0, lastDir = 0;
+  let crossings = 0, peaks = 0, valleys = 0;
+  
+  for (let i = 0; i < h.length; i++) {
+    sum += h[i];
+    sqSum += h[i] * h[i];
+    
+    if (i > 0) {
+      const diff = h[i] - h[i-1];
+      totalDist += Math.abs(diff);
+      
+      const dir = diff > 0.01 ? 1 : (diff < -0.01 ? -1 : 0);
+      if (dir !== 0 && dir !== lastDir && lastDir !== 0) {
+        dirChanges++;
+        if (dir < 0) peaks++;
+        else valleys++;
+      }
+      if (dir !== 0) lastDir = dir;
+      
+      if ((h[i-1] < 0.5 && h[i] >= 0.5) || (h[i-1] > 0.5 && h[i] <= 0.5)) crossings++;
+    }
+  }
+  
+  const mean = sum / h.length;
+  const variance = (sqSum / h.length) - (mean * mean);
+  const stdDev = Math.sqrt(Math.max(0, variance));
+  
+  // Velocity analysis
+  const avgVel = state.velocityHistory.length > 0 
+    ? state.velocityHistory.reduce((a, b) => a + Math.abs(b), 0) / state.velocityHistory.length 
+    : 0;
+  
+  // Update metrics
+  state.entropy = Math.min(1, totalDist * 3 + dirChanges * 0.05);
+  state.complexity = Math.min(1, dirChanges * 0.03 + crossings * 0.08 + stdDev * 3);
+  state.resonance = Math.min(1, (peaks + valleys) * 0.05 + Math.abs(mean - 0.5) * 2);
+  
+  // Generate genome from interaction patterns
+  for (let i = 0; i < state.genome.length; i++) {
+    const phase = i / state.genome.length;
+    const histIdx = Math.floor(phase * h.length);
+    const localVal = h[histIdx] || 0.5;
+    
+    // Mix multiple influences
+    state.genome[i] = (
+      localVal * 0.3 +
+      Math.sin(totalDist * 10 + i * 0.5) * 0.2 + 0.5 +
+      (dirChanges * 0.01 + i * 0.001) % 1 * 0.2 +
+      stdDev * Math.cos(i * 0.3) + 0.5 * 0.3
+    ) % 1;
+  }
+  
+  // Compute hash
+  let hash = 0;
+  for (let i = 0; i < state.genome.length; i++) {
+    hash = ((hash << 5) - hash + Math.floor(state.genome[i] * 255)) | 0;
+  }
+  state.genomeHash = '0x' + Math.abs(hash).toString(16).padStart(16, '0').toUpperCase();
+  
+  // Determine morphology based on interaction pattern
+  if (state.entropy < 0.3 && state.complexity < 0.3) {
+    state.targetMorphology = 0; // Orchid - calm, structured
+  } else if (state.entropy > 0.7 || avgVel > 1) {
+    state.targetMorphology = 0.66; // Burst - chaotic, explosive
+  } else if (state.complexity > 0.5) {
+    state.targetMorphology = 1; // Abstract - complex patterns
+  } else {
+    state.targetMorphology = 0.33; // Lily - moderate, elegant
+  }
+}
+
+// ========== FLOWER RENDERING ==========
+
+function hslToCtx(h, s, l, a = 1) {
+  return `hsla(${h}, ${s}%, ${l}%, ${a})`;
+}
+
+// Draw orchid-type flower
+function drawOrchid(cx, cy, size, alpha) {
+  const t = state.time * 0.001;
+  const v = state.value;
+  const vel = Math.abs(state.velocity);
+  
+  // Dorsal sepal (top petal)
+  ctx.save();
+  ctx.translate(cx, cy);
+  
+  const breath = 1 + Math.sin(t * 2) * 0.03 + vel * 0.1;
+  
+  // Draw sepals (3)
+  for (let i = 0; i < 3; i++) {
+    const angle = (i / 3) * Math.PI * 2 - Math.PI / 2;
+    const len = size * (0.8 + state.genome[i * 5] * 0.4) * breath;
+    const wid = size * 0.25 * (1 + state.genome[i * 5 + 1] * 0.3);
+    
+    drawTranslucentPetal(0, 0, angle, len, wid, 
+      170 + v * 40, // hue
+      0.3 + state.entropy * 0.2, // alpha
+      state.genome[i * 5 + 2] * 0.5 + 0.3 // curvature
+    );
+  }
+  
+  // Draw lateral petals (2)
+  for (let i = 0; i < 2; i++) {
+    const angle = (i === 0 ? -0.3 : 0.3) + Math.PI / 2 + Math.sin(t * 3 + i) * 0.05 * vel;
+    const len = size * 0.7 * breath;
+    const wid = size * 0.2;
+    
+    drawTranslucentPetal(0, 0, angle, len, wid,
+      180 + v * 50,
+      0.25 + state.entropy * 0.15,
+      0.6
+    );
+  }
+  
+  // Labellum (lip) - the distinctive orchid feature
+  drawLabellum(0, size * 0.1, size * 0.5 * breath, 
+    0 + v * 40, // red to coral hue
+    0.6 + state.complexity * 0.3
+  );
+  
+  // Column (center structure)
+  drawOrchidColumn(0, -size * 0.1, size * 0.15);
+  
+  ctx.restore();
+}
+
+function drawLabellum(cx, cy, size, hue, alpha) {
+  const t = state.time * 0.001;
+  const segments = 30;
+  const vel = Math.abs(state.velocity);
+  
+  // Ruffled edge labellum
+  ctx.beginPath();
+  
+  for (let i = 0; i <= segments; i++) {
+    const angle = (i / segments) * Math.PI - Math.PI / 2;
+    const ruffle = Math.sin(i * 3 + t * 5) * size * 0.15 * (1 + vel);
+    const r = size * (0.8 + Math.sin(i * 2) * 0.2) + ruffle;
+    
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r * 0.6 + size * 0.3;
+    
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  
+  ctx.closePath();
+  
+  // Gradient fill
+  const grad = ctx.createRadialGradient(cx, cy + size * 0.2, 0, cx, cy + size * 0.2, size);
+  grad.addColorStop(0, hslToCtx(hue, 70, 50, alpha));
+  grad.addColorStop(0.5, hslToCtx(hue + 10, 60, 40, alpha * 0.7));
+  grad.addColorStop(1, hslToCtx(hue + 20, 50, 30, alpha * 0.3));
+  
+  ctx.fillStyle = grad;
+  ctx.fill();
+  
+  ctx.strokeStyle = hslToCtx(hue, 80, 60, alpha * 0.8);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  
+  // Inner patterns/spots
+  const spotCount = 10 + Math.floor(state.complexity * 20);
+  for (let i = 0; i < spotCount; i++) {
+    const sx = cx + (Math.random() - 0.5) * size * 0.8;
+    const sy = cy + size * 0.2 + Math.random() * size * 0.4;
+    const sr = 1 + Math.random() * 3;
+    
+    ctx.fillStyle = hslToCtx(hue - 20, 80, 30, 0.3 + Math.random() * 0.3);
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawOrchidColumn(cx, cy, size) {
+  const t = state.time * 0.001;
+  
+  // Glow
+  const glowGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 2);
+  glowGrad.addColorStop(0, hslToCtx(180, 80, 70, 0.5));
+  glowGrad.addColorStop(0.5, hslToCtx(180, 60, 50, 0.2));
+  glowGrad.addColorStop(1, 'transparent');
+  
+  ctx.fillStyle = glowGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, size * 2, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Column structure
+  ctx.fillStyle = hslToCtx(170, 40, 80, 0.9);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, size * 0.4, size, 0, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Pollinia (pollen masses)
+  const pulse = 1 + Math.sin(t * 4) * 0.1;
+  ctx.fillStyle = hslToCtx(50, 80, 60, 0.9);
+  ctx.beginPath();
+  ctx.arc(cx - size * 0.15, cy - size * 0.3, size * 0.15 * pulse, 0, Math.PI * 2);
+  ctx.arc(cx + size * 0.15, cy - size * 0.3, size * 0.15 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Draw lily-type flower
+function drawLily(cx, cy, size, alpha) {
+  const t = state.time * 0.001;
+  const v = state.value;
+  const vel = Math.abs(state.velocity);
+  
+  ctx.save();
+  ctx.translate(cx, cy);
+  
+  const breath = 1 + Math.sin(t * 2) * 0.02 + vel * 0.05;
+  const petalCount = 6;
+  
+  // Tepals (petals)
+  for (let i = 0; i < petalCount; i++) {
+    const angle = (i / petalCount) * Math.PI * 2 - Math.PI / 2;
+    const wobble = Math.sin(t * 3 + i * 2) * 0.03 * (1 + vel * 2);
+    const len = size * (0.9 + state.genome[i * 3] * 0.3) * breath;
+    const wid = size * 0.18 * (1 + state.genome[i * 3 + 1] * 0.2);
+    const curve = 0.3 + state.genome[i * 3 + 2] * 0.4 + v * 0.2;
+    
+    drawTranslucentPetal(0, 0, angle + wobble, len, wid,
+      200 + v * 40 - 30, // blue-purple range
+      0.2 + state.entropy * 0.15,
+      curve
+    );
+  }
+  
+  // Stamens
+  const stamenCount = 6;
+  for (let i = 0; i < stamenCount; i++) {
+    const angle = (i / stamenCount) * Math.PI * 2 - Math.PI / 2;
+    drawStamen(0, 0, angle, size * 0.7 * breath, 190 + v * 30);
+  }
+  
+  // Pistil (center)
+  drawPistil(0, 0, size * 0.5 * breath);
+  
+  ctx.restore();
+}
+
+function drawStamen(cx, cy, angle, length, hue) {
+  const t = state.time * 0.001;
+  const vel = Math.abs(state.velocity);
+  
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  
+  // Filament with curve
+  const curve = Math.sin(t * 4 + angle * 3) * 15 * (1 + vel);
+  
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(length * 0.5, curve, length, curve * 0.5);
+  
+  ctx.strokeStyle = hslToCtx(hue, 40, 70, 0.6);
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  
+  // Anther
+  const ax = length;
+  const ay = curve * 0.5;
+  
+  // Glow
+  const glowGrad = ctx.createRadialGradient(ax, ay, 0, ax, ay, 15);
+  glowGrad.addColorStop(0, hslToCtx(hue + 30, 70, 60, 0.8));
+  glowGrad.addColorStop(0.5, hslToCtx(hue + 30, 60, 50, 0.3));
+  glowGrad.addColorStop(1, 'transparent');
+  
+  ctx.fillStyle = glowGrad;
+  ctx.beginPath();
+  ctx.arc(ax, ay, 15, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Anther body
+  ctx.fillStyle = hslToCtx(hue + 40, 60, 55, 0.9);
+  ctx.beginPath();
+  ctx.ellipse(ax, ay, 6, 3, angle * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Pollen particles
+  if (vel > 0.3) {
+    for (let i = 0; i < 3; i++) {
+      const px = ax + (Math.random() - 0.5) * 10;
+      const py = ay + (Math.random() - 0.5) * 10;
+      ctx.fillStyle = hslToCtx(50, 80, 70, 0.6);
+      ctx.beginPath();
+      ctx.arc(px, py, 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  
+  ctx.restore();
+}
+
+function drawPistil(cx, cy, length) {
+  const t = state.time * 0.001;
+  
+  // Style (stem)
+  ctx.strokeStyle = hslToCtx(120, 30, 60, 0.7);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx, cy - length);
+  ctx.stroke();
+  
+  // Stigma (top)
+  const pulse = 1 + Math.sin(t * 3) * 0.1;
+  
+  const glowGrad = ctx.createRadialGradient(cx, cy - length, 0, cx, cy - length, 20);
+  glowGrad.addColorStop(0, hslToCtx(140, 70, 60, 0.9));
+  glowGrad.addColorStop(0.5, hslToCtx(140, 50, 50, 0.4));
+  glowGrad.addColorStop(1, 'transparent');
+  
+  ctx.fillStyle = glowGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy - length, 20 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Stigma lobes
+  for (let i = 0; i < 3; i++) {
+    const angle = (i / 3) * Math.PI * 2;
+    const lx = cx + Math.cos(angle) * 8 * pulse;
+    const ly = cy - length + Math.sin(angle) * 8 * pulse;
+    
+    ctx.fillStyle = hslToCtx(130, 60, 50, 0.8);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// Draw burst/explosion type
+function drawBurst(cx, cy, size, alpha) {
+  const t = state.time * 0.001;
+  const v = state.value;
+  const vel = Math.abs(state.velocity);
+  
+  const lineCount = 150 + Math.floor(state.complexity * 200) + Math.floor(vel * 100);
+  state.lineCount = lineCount;
+  
+  ctx.save();
+  ctx.translate(cx, cy);
+  
+  for (let i = 0; i < lineCount; i++) {
+    const genomeIdx = i % state.genome.length;
+    const baseAngle = (i / lineCount) * Math.PI * 2;
+    const angleVar = (state.genome[genomeIdx] - 0.5) * 1.5;
+    const angle = baseAngle + angleVar + Math.sin(t * 2 + i * 0.1) * 0.2 * vel;
+    
+    const baseLen = size * (0.3 + state.genome[(genomeIdx + 10) % state.genome.length] * 0.9);
+    const length = baseLen * (1 + vel * 0.5 + Math.sin(t * 3 + i * 0.2) * 0.2);
+    
+    // Curved line
+    const curve = (state.genome[(genomeIdx + 20) % state.genome.length] - 0.5) * 50 * (1 + vel);
+    
+    const endX = Math.cos(angle) * length;
+    const endY = Math.sin(angle) * length;
+    const ctrlX = Math.cos(angle) * length * 0.5 + Math.cos(angle + Math.PI/2) * curve;
+    const ctrlY = Math.sin(angle) * length * 0.5 + Math.sin(angle + Math.PI/2) * curve;
+    
+    const hue = 250 + v * 60 + state.genome[genomeIdx] * 40;
+    const lineAlpha = alpha * (0.2 + state.genome[(genomeIdx + 5) % state.genome.length] * 0.5);
+    
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+    
+    ctx.strokeStyle = hslToCtx(hue, 60 + state.entropy * 30, 50 + v * 20, lineAlpha);
+    ctx.lineWidth = 0.5 + state.genome[(genomeIdx + 15) % state.genome.length] * 1.5;
+    ctx.stroke();
+    
+    // End particle
+    if (Math.random() < 0.3 + vel * 0.3) {
+      ctx.fillStyle = hslToCtx(hue, 70, 60, lineAlpha * 1.5);
+      ctx.beginPath();
+      ctx.arc(endX, endY, 1 + Math.random() * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  
+  // Central glow
+  const glowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 0.3);
+  glowGrad.addColorStop(0, hslToCtx(280 + v * 40, 80, 60, 0.8));
+  glowGrad.addColorStop(0.5, hslToCtx(260 + v * 40, 60, 50, 0.3));
+  glowGrad.addColorStop(1, 'transparent');
+  
+  ctx.fillStyle = glowGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  
+  ctx.restore();
+}
+
+// Draw abstract/wireframe type
+function drawAbstract(cx, cy, size, alpha) {
+  const t = state.time * 0.001;
+  const v = state.value;
+  const vel = Math.abs(state.velocity);
+  
+  ctx.save();
+  ctx.translate(cx, cy);
+  
+  // Wireframe mesh petals
+  const petalCount = 5 + Math.floor(state.complexity * 4);
+  
+  for (let p = 0; p < petalCount; p++) {
+    const baseAngle = (p / petalCount) * Math.PI * 2 - Math.PI / 2;
+    const angle = baseAngle + Math.sin(t + p) * 0.1 * vel;
+    
+    ctx.save();
+    ctx.rotate(angle);
+    
+    // Draw mesh
+    const meshRows = 15 + Math.floor(state.entropy * 10);
+    const meshCols = 8;
+    const petalLen = size * (0.7 + state.genome[p * 4] * 0.5);
+    const petalWid = size * 0.25;
+    
+    const hue = 170 + v * 50 + p * 10;
+    
+    // Longitudinal lines
+    for (let col = 0; col <= meshCols; col++) {
+      const colT = col / meshCols;
+      const xOffset = (colT - 0.5) * petalWid * 2;
+      
+      ctx.beginPath();
+      for (let row = 0; row <= meshRows; row++) {
+        const rowT = row / meshRows;
+        const y = rowT * petalLen;
+        const widthAtRow = Math.sin(rowT * Math.PI) * petalWid;
+        const x = xOffset * widthAtRow / petalWid;
+        const wobble = Math.sin(t * 3 + row * 0.3 + col * 0.5) * 2 * vel;
+        
+        if (row === 0) ctx.moveTo(x + wobble, y);
+        else ctx.lineTo(x + wobble, y);
+      }
+      
+      ctx.strokeStyle = hslToCtx(hue, 50, 55, alpha * 0.4);
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+    
+    // Latitudinal lines
+    for (let row = 0; row <= meshRows; row++) {
+      const rowT = row / meshRows;
+      const y = rowT * petalLen;
+      const widthAtRow = Math.sin(rowT * Math.PI) * petalWid;
+      
+      ctx.beginPath();
+      ctx.moveTo(-widthAtRow, y);
+      ctx.lineTo(widthAtRow, y);
+      
+      ctx.strokeStyle = hslToCtx(hue, 50, 55, alpha * 0.3);
+      ctx.lineWidth = 0.3;
+      ctx.stroke();
+    }
+    
+    // Edge glow
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let row = 0; row <= meshRows; row++) {
+      const rowT = row / meshRows;
+      const y = rowT * petalLen;
+      const widthAtRow = Math.sin(rowT * Math.PI) * petalWid;
+      ctx.lineTo(widthAtRow, y);
+    }
+    for (let row = meshRows; row >= 0; row--) {
+      const rowT = row / meshRows;
+      const y = rowT * petalLen;
+      const widthAtRow = Math.sin(rowT * Math.PI) * petalWid;
+      ctx.lineTo(-widthAtRow, y);
+    }
+    ctx.closePath();
+    
+    ctx.strokeStyle = hslToCtx(hue + 20, 70, 65, alpha * 0.6);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    
+    ctx.restore();
+  }
+  
+  // Central orb
+  const orbPulse = 1 + Math.sin(t * 3) * 0.1;
+  
+  const orbGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 30 * orbPulse);
+  orbGrad.addColorStop(0, hslToCtx(190 + v * 30, 80, 70, 0.9));
+  orbGrad.addColorStop(0.5, hslToCtx(190 + v * 30, 60, 50, 0.4));
+  orbGrad.addColorStop(1, 'transparent');
+  
+  ctx.fillStyle = orbGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 30 * orbPulse, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Inner rings
+  for (let r = 0; r < 3; r++) {
+    ctx.strokeStyle = hslToCtx(200 + v * 40, 60, 60, 0.5 - r * 0.15);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, 10 + r * 8, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  
+  ctx.restore();
+}
+
+// Helper: Draw translucent petal with veins
+function drawTranslucentPetal(cx, cy, angle, length, width, hue, alpha, curvature) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  
+  const vel = Math.abs(state.velocity);
+  const t = state.time * 0.001;
+  
+  // Petal shape
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  
+  const cp1y = -width * curvature;
+  const cp2y = -width * 0.7;
+  
+  ctx.bezierCurveTo(length * 0.3, cp1y, length * 0.7, cp2y, length, 0);
+  ctx.bezierCurveTo(length * 0.7, -cp2y, length * 0.3, -cp1y, 0, 0);
+  
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, 0, length, 0);
+  grad.addColorStop(0, hslToCtx(hue, 50, 45, alpha * 0.8));
+  grad.addColorStop(0.3, hslToCtx(hue, 45, 40, alpha * 0.5));
+  grad.addColorStop(0.7, hslToCtx(hue, 40, 35, alpha * 0.3));
+  grad.addColorStop(1, hslToCtx(hue, 35, 30, alpha * 0.1));
+  
+  ctx.fillStyle = grad;
+  ctx.fill();
+  
+  // Edge
+  ctx.strokeStyle = hslToCtx(hue + 10, 60, 55, alpha * 0.7);
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+  
+  // Veins
+  const veinCount = 5 + Math.floor(state.entropy * 8);
+  ctx.strokeStyle = hslToCtx(hue + 20, 50, 50, alpha * 0.3);
+  ctx.lineWidth = 0.4;
+  
+  // Central vein
+  ctx.beginPath();
+  ctx.moveTo(5, 0);
+  ctx.lineTo(length * 0.9, 0);
+  ctx.stroke();
+  
+  // Side veins
+  for (let i = 1; i <= veinCount; i++) {
+    const vt = i / (veinCount + 1);
+    const vx = length * vt * 0.85;
+    const vSpread = width * Math.sin(vt * Math.PI) * 0.6;
+    
+    ctx.beginPath();
+    ctx.moveTo(vx, 0);
+    ctx.quadraticCurveTo(vx + length * 0.08, vSpread * 0.4, vx + length * 0.12, vSpread * 0.7);
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.moveTo(vx, 0);
+    ctx.quadraticCurveTo(vx + length * 0.08, -vSpread * 0.4, vx + length * 0.12, -vSpread * 0.7);
+    ctx.stroke();
+  }
+  
+  // Fine mesh lines
+  ctx.strokeStyle = hslToCtx(hue + 15, 40, 50, alpha * 0.1);
+  ctx.lineWidth = 0.3;
+  for (let i = 0; i < 20; i++) {
+    const lt = i / 20;
+    const lx = length * lt * 0.95;
+    const lSpread = width * Math.sin(lt * Math.PI) * 0.8;
+    
+    ctx.beginPath();
+    ctx.moveTo(lx, -lSpread);
+    ctx.lineTo(lx, lSpread);
+    ctx.stroke();
+  }
+  
+  ctx.restore();
+}
+
+// ========== MAIN RENDER LOOP ==========
+function render(timestamp) {
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width;
+  const h = rect.height;
+  const cx = w / 2;
+  const cy = h / 2;
+  
+  // Delta time
+  state.deltaTime = (timestamp - state.lastTime) / 1000;
+  state.lastTime = timestamp;
+  state.time = timestamp;
+  
+  // Smooth value transition
+  const valueDiff = state.targetValue - state.value;
+  state.acceleration = valueDiff * 10 - state.velocity * 3;
+  state.velocity += state.acceleration * state.deltaTime;
+  state.value += state.velocity * state.deltaTime;
+  
+  // Smooth morphology transition
+  state.morphology += (state.targetMorphology - state.morphology) * state.deltaTime * 2;
+  
+  // Clear with subtle trail
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+  ctx.fillRect(0, 0, w, h);
+  
+  // Background glow based on value
+  const bgGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.6);
+  const bgHue = 200 + state.value * 60;
+  bgGrad.addColorStop(0, hslToCtx(bgHue, 50, 15, 0.3 + state.velocity * 0.2));
+  bgGrad.addColorStop(0.5, hslToCtx(bgHue, 40, 8, 0.1));
+  bgGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+  
+  // Update and spawn particles
+  const vel = Math.abs(state.velocity);
+  if (vel > 0.1 || Math.random() < 0.1) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 50 + Math.random() * 100;
+    const px = cx + Math.cos(angle) * dist;
+    const py = cy + Math.sin(angle) * dist;
+    const vx = (Math.random() - 0.5) * 50 + state.velocity * 100;
+    const vy = (Math.random() - 0.5) * 50;
+    const hue = 180 + state.value * 80;
+    
+    state.particles.push(new Particle(px, py, vx, vy, 2 + Math.random() * 2, 1 + Math.random() * 3, hue));
+  }
+  
+  // Spawn stream lines on movement
+  if (vel > 0.3 && Math.random() < vel * 0.5) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 30 + Math.random() * 50;
+    const sx = cx + Math.cos(angle) * dist;
+    const sy = cy + Math.sin(angle) * dist;
+    state.streamLines.push(new StreamLine(sx, sy, angle + Math.PI, 50 + vel * 100, 20));
+  }
+  
+  // Update particles
+  state.particles = state.particles.filter(p => {
+    p.update(state.deltaTime);
+    return p.life > 0;
+  });
+  
+  // Update stream lines
+  state.streamLines = state.streamLines.filter(s => {
+    s.update(state.deltaTime);
+    return s.life > 0;
+  });
+  
+  // Draw stream lines (behind flower)
+  state.streamLines.forEach(s => s.draw(ctx));
+  
+  // Calculate flower size
+  const baseSize = Math.min(w, h) * 0.35;
+  const size = baseSize * (1 + vel * 0.2);
+  
+  // Draw flower based on morphology
+  const m = state.morphology;
+  
+  if (m < 0.33) {
+    // Orchid dominant
+    const orchidAlpha = 1 - m * 3;
+    const lilyAlpha = m * 3;
+    drawOrchid(cx, cy, size, orchidAlpha);
+    if (lilyAlpha > 0.1) drawLily(cx, cy, size * 0.8, lilyAlpha * 0.5);
+  } else if (m < 0.66) {
+    // Lily dominant
+    const t = (m - 0.33) * 3;
+    const lilyAlpha = 1 - t;
+    const burstAlpha = t;
+    drawLily(cx, cy, size, lilyAlpha);
+    if (burstAlpha > 0.1) drawBurst(cx, cy, size, burstAlpha * 0.7);
+  } else {
+    // Burst to abstract
+    const t = (m - 0.66) * 3;
+    const burstAlpha = 1 - t;
+    const abstractAlpha = t;
+    drawBurst(cx, cy, size, burstAlpha);
+    if (abstractAlpha > 0.1) drawAbstract(cx, cy, size, abstractAlpha);
+  }
+  
+  // Draw particles (in front)
+  state.particles.forEach(p => p.draw(ctx));
+  state.particleCount = state.particles.length;
+  
+  // Update UI
+  updateUI();
+  
+  // Update strudel bars
+  bars.forEach((bar, i) => {
+    const phase = (state.time * 0.003 + i * 0.05) % 1;
+    const h = 10 + Math.sin(phase * Math.PI * 2) * 30 + vel * 50 + Math.random() * 10;
+    bar.style.height = h + 'px';
+    bar.style.background = hslToCtx(200 + state.value * 60, 60, 50 + vel * 20, 0.8);
+  });
+  
+  // Update wave display
+  waveBars.forEach((bar, i) => {
+    const histIdx = Math.floor((i / waveBars.length) * state.history.length);
+    const val = state.history[histIdx] || 0.5;
+    bar.style.height = (4 + val * 16) + 'px';
+    bar.style.background = hslToCtx(180 + val * 60, 60, 50, 0.6);
+  });
+  
+  requestAnimationFrame(render);
+}
+
+function updateUI() {
+  const vel = Math.abs(state.velocity);
+  
+  document.getElementById('valVelocity').textContent = vel.toFixed(2);
+  document.getElementById('valEntropy').textContent = state.entropy.toFixed(2);
+  document.getElementById('valComplexity').textContent = state.complexity.toFixed(2);
+  document.getElementById('valResonance').textContent = state.resonance.toFixed(2);
+  
+  document.getElementById('fillVelocity').style.width = Math.min(100, vel * 100) + '%';
+  document.getElementById('fillEntropy').style.width = (state.entropy * 100) + '%';
+  document.getElementById('fillComplexity').style.width = (state.complexity * 100) + '%';
+  document.getElementById('fillResonance').style.width = (state.resonance * 100) + '%';
+  
+  document.getElementById('genomeHash').textContent = state.genomeHash;
+  
+  // Morphology state
+  const morphNames = ['ORCHID', 'LILY', 'BURST', 'ABSTRACT'];
+  const currentMorph = Math.floor(state.morphology * 3.99);
+  const nextMorph = Math.min(3, currentMorph + 1);
+  const morphT = (state.morphology * 4 - currentMorph);
+  document.getElementById('morphState').textContent = 
+    `${morphNames[currentMorph]} → ${morphNames[nextMorph]} (${Math.floor(morphT * 100)}%)`;
+  
+  document.getElementById('statusParticles').textContent = state.particleCount;
+  document.getElementById('statusLines').textContent = state.lineCount + state.streamLines.length;
+}
+
+// ========== PUBLIC API ==========
+window.updateFlowerFromSlider = function(value) {
+  let v = value;
+  if (value > 1) v = value / 100;
+  v = Math.max(0, Math.min(1, v));
+  
+  state.targetValue = v;
+  
+  // Record history
+  state.history.push(v);
+  state.velocityHistory.push(state.velocity);
+  
+  if (state.history.length > state.maxHistory) {
+    state.history.shift();
+    state.velocityHistory.shift();
+  }
+  
+  // Update genome
+  updateGenome();
+};
+
+window.updateVizFromSlider = window.updateFlowerFromSlider;
+
+// Initialize
+for (let i = 0; i < state.genome.length; i++) {
+  state.genome[i] = Math.random();
+}
+
+// Start
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
